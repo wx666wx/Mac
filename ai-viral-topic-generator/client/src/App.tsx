@@ -13,7 +13,6 @@ export default function App() {
   const [topic, setTopic] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<TopicResult[] | null>(null);
-  const [generationId, setGenerationId] = useState<number | null>(null);
   const [hasApiKey, setHasApiKey] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
@@ -31,7 +30,6 @@ export default function App() {
     try {
       const data = await generateTopics(platform, topic || undefined);
       setResults(data.topics);
-      setGenerationId(data.generationId);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '生成失败');
     } finally {

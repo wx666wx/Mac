@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { addFavorite } from '@/api';
+import { addFavorite, deleteFavorite } from '@/api';
 import { toast } from 'sonner';
 import type { TopicResult, Platform } from '@/types';
 
@@ -34,10 +34,11 @@ interface Props {
   platform: Platform;
   prompt: string;
   isFavorited: boolean;
-  onFavoritedChange: (title: string, nowFavorited: boolean) => void;
+  favoriteId?: number;
+  onFavoritedChange: (title: string, nowFavorited: boolean, favoriteId?: number) => void;
 }
 
-export default function TopicCard({ topic, index, platform, prompt, isFavorited, onFavoritedChange }: Props) {
+export default function TopicCard({ topic, index, platform, prompt, isFavorited, favoriteId, onFavoritedChange }: Props) {
   const [visible, setVisible] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
 
@@ -56,11 +57,13 @@ export default function TopicCard({ topic, index, platform, prompt, isFavorited,
     if (favoriteLoading) return;
     setFavoriteLoading(true);
     try {
-      if (isFavorited) {
-        toast.error('请从收藏面板取消');
+      if (isFavorited && favoriteId) {
+        await deleteFavorite(favoriteId);
+        onFavoritedChange(topic.title, false);
+        toast.success('已取消收藏');
       } else {
-        await addFavorite(platform, topic.title, topic.style_tag, topic.score, topic.reason, prompt);
-        onFavoritedChange(topic.title, true);
+        const result = await addFavorite(platform, topic.title, topic.style_tag, topic.score, topic.reason, prompt);
+        onFavoritedChange(topic.title, true, result.id);
         toast.success('已收藏');
       }
     } catch (err) {
@@ -102,23 +105,7 @@ export default function TopicCard({ topic, index, platform, prompt, isFavorited,
 
           <p className="text-sm leading-relaxed text-white/50">{topic.reason}</p>
 
-          <div className="mt-4 gap-2 hidden lg:flex opacity-0 transition-opacity group-hover:opacity-100">
-            <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={handleCopy}>
-              <Copy className="h-3.5 w-3.5" /> 复制
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn('gap-1.5 text-xs', isFavorited && 'text-red-400')}
-              onClick={handleFavorite}
-              disabled={favoriteLoading}
-            >
-              <Heart className={cn('h-3.5 w-3.5', isFavorited && 'fill-current')} />
-              {isFavorited ? '已收藏' : '收藏'}
-            </Button>
-          </div>
-
-          <div className="mt-4 flex gap-2 lg:hidden">
+          <div className="mt-4 flex gap-2 lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
             <Button variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={handleCopy}>
               <Copy className="h-3.5 w-3.5" /> 复制
             </Button>

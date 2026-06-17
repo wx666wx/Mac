@@ -17,7 +17,7 @@ export default function App() {
   const [hasApiKey, setHasApiKey] = useState(true);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
-  const [favoritedIds, setFavoritedIds] = useState<Set<string>>(new Set());
+  const [favoritedIds, setFavoritedIds] = useState<Map<string, number>>(new Map());
   const [currentPrompt, setCurrentPrompt] = useState('');
 
   useEffect(() => {

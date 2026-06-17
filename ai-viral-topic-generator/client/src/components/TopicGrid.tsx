@@ -8,8 +8,8 @@ interface Props {
   loading: boolean;
   platform: Platform | null;
   prompt: string;
-  favoritedIds: Set<string>;
-  onFavoritedIdsChange: (ids: Set<string>) => void;
+  favoritedIds: Map<string, number>;
+  onFavoritedIdsChange: (ids: Map<string, number>) => void;
 }
 
 export default function TopicGrid({ results, loading, platform, prompt, favoritedIds, onFavoritedIdsChange }: Props) {
@@ -31,15 +31,16 @@ export default function TopicGrid({ results, loading, platform, prompt, favorite
     <div className="grid gap-4 sm:grid-cols-2">
       {results.map((topic, i) => (
         <TopicCard
-          key={i}
+          key={topic.title}
           topic={topic}
           index={i}
           platform={platform!}
           prompt={prompt}
           isFavorited={favoritedIds.has(topic.title)}
-          onFavoritedChange={(title, now) => {
-            const next = new Set(favoritedIds);
-            if (now) next.add(title);
+          favoriteId={favoritedIds.get(topic.title)}
+          onFavoritedChange={(title, now, id) => {
+            const next = new Map(favoritedIds);
+            if (now && id) next.set(title, id);
             else next.delete(title);
             onFavoritedIdsChange(next);
           }}
